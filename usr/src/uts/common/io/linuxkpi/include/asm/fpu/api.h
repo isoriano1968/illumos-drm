@@ -14,4 +14,6 @@ extern void lkpi_kernel_fpu_end(void);
 #define	kernel_fpu_begin()	lkpi_kernel_fpu_begin()
 #define	kernel_fpu_end()	lkpi_kernel_fpu_end()
 #define	irq_fpu_usable()	true
+/* The FPU is always set up for kernel use on illumos amd64. */
+#define	kernel_fpu_available()	true
 #endif
