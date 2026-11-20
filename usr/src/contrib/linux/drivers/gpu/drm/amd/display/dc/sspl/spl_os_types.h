@@ -36,7 +36,17 @@ static inline uint64_t spl_div64_u64(uint64_t dividend, uint64_t divisor)
 	return div64_u64(dividend, divisor);
 }
 
+#ifdef __illumos__
+/*
+ * illumos: the only caller (spl_fixpt31_32.c) passes an unsigned long
+ * long * remainder, which is Linux's uint64_t; illumos' uint64_t is
+ * unsigned long (the same size on LP64). <linux/math64.h>'s
+ * div64_u64_rem() takes either.
+ */
+static inline uint64_t spl_div64_u64_rem(uint64_t dividend, uint64_t divisor, unsigned long long *remainder)
+#else
 static inline uint64_t spl_div64_u64_rem(uint64_t dividend, uint64_t divisor, uint64_t *remainder)
+#endif
 {
 	return div64_u64_rem(dividend, divisor, remainder);
 }
