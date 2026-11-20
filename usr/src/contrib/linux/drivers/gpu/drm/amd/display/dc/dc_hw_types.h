@@ -53,7 +53,16 @@ union large_integer {
 		int32_t high_part;
 	} u;
 
+#ifdef __illumos__
+	/*
+	 * illumos: Linux's int64_t is long long, illumos' is long (both 64
+	 * bits on LP64). The DCN clock managers pass &quad_part to
+	 * dm_helpers_allocate_gpu_mem(), which takes long long *.
+	 */
+	long long quad_part;
+#else
 	int64_t quad_part;
+#endif
 };
 
 #define PHYSICAL_ADDRESS_LOC union large_integer
