@@ -25,6 +25,9 @@ i915)
 amdgpu)
     grep -v '^#' "$repo/usr/src/uts/intel/io/amdgpu/tus.txt" | grep .
     ;;
+amdgpu-fp)
+    grep -v '^#' "$repo/usr/src/uts/intel/io/amdgpu/fp-tus.txt" | grep .
+    ;;
 *) exit 2 ;;
 esac
 }

@@ -28,6 +28,17 @@ $(OUT)/obj/drivers/gpu/drm/scheduler/sched_fence.o := MODULE_ENTRY = \
 	-DLKPI_MODULE_INIT=lkpi_module_init_drm_sched \
 	-DLKPI_MODULE_EXIT=lkpi_module_exit_drm_sched
 
+# Display Core's floating-point code (DML, DML2, the DCN resource pools'
+# FPU parts: io/amdgpu/fp-tus.txt): Linux's CC_FLAGS_FPU on x86
+# (arch/x86/Makefile), after the kernel flags' -mno-sse -mno-sse2
+# -mno-80387, so these win for exactly those objects. DC calls into them
+# only between DC_FP_START and DC_FP_END (kernel_fpu_begin/end through
+# <linux/fpu.h>). The illumos kernel keeps the amd64 ABI's 16-byte stack
+# alignment, so Linux's -mpreferred-stack-boundary adjustment is not
+# needed.
+AMDGPU_FPU_CFLAGS = -msse -msse2 -mhard-float
+$(AMDGPU_FP_OBJECTS) := FPU_CFLAGS = $(AMDGPU_FPU_CFLAGS)
+
 $(OUT)/obj/illumos/%.o: $(UTSBASE)/intel/io/amdgpu/illumos/%.c $(CONFIG)
 	@mkdir -p $(@D)
 	@$(CHECK_FLAGS)
@@ -36,4 +47,4 @@ $(OUT)/obj/illumos/%.o: $(UTSBASE)/intel/io/amdgpu/illumos/%.c $(CONFIG)
 $(OUT)/obj/%.o: $(SRC)/contrib/linux/%.c $(CONFIG)
 	@mkdir -p $(@D)
 	@$(CHECK_FLAGS)
-	$(COMPILE) $(LINUX_WFLAGS) $(MODULE_ENTRY) -c $< -o $@
+	$(COMPILE) $(LINUX_WFLAGS) $(MODULE_ENTRY) $(FPU_CFLAGS) -c $< -o $@

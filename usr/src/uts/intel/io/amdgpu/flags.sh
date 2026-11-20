@@ -20,7 +20,13 @@ for d in include/asic_reg include amdgpu pm/inc pm/swsmu pm/swsmu/inc \
     display/dc/opp display/dc/pg display/dc/soc_and_ip_translator \
     display/modules/freesync display/modules/color \
     display/modules/info_packet display/modules/power display/dmub/inc \
-    display/modules/hdcp; do
+    display/modules/hdcp \
+    display/dc/dml2_0 display/dc/dml2_0/dml21/src/dml2_core \
+    display/dc/dml2_0/dml21/src/dml2_mcg display/dc/dml2_0/dml21/src/dml2_dpmm \
+    display/dc/dml2_0/dml21/src/dml2_pmo \
+    display/dc/dml2_0/dml21/src/dml2_standalone_libraries \
+    display/dc/dml2_0/dml21/src/inc display/dc/dml2_0/dml21/inc \
+    display/dc/dml2_0/dml21; do
 	CPPFLAGS="$CPPFLAGS -I$AMDDIR/$d"
 done
 CPPFLAGS="$CPPFLAGS -I$OUT/sysinc -I$HERE/illumos"
