@@ -364,6 +364,12 @@ struct clk_mgr *dc_clk_mgr_create(struct dc_context *ctx, struct pp_smu_funcs *p
 	}
 	break;
 
+#ifndef __illumos__
+	/*
+	 * illumos: DCN 4.01's clock manager is not built (it includes
+	 * dcn_4_1_0_sh_mask.h, which states no licence); the default case
+	 * returns NULL and DC does not come up on such a GPU.
+	 */
 	case AMDGPU_FAMILY_GC_12_0_0: {
 		struct clk_mgr_internal *clk_mgr = dcn401_clk_mgr_construct(ctx, dccg);
 
@@ -375,6 +381,7 @@ struct clk_mgr *dc_clk_mgr_create(struct dc_context *ctx, struct pp_smu_funcs *p
 		return &clk_mgr->base;
 	}
 	break;
+#endif
 	case AMDGPU_FAMILY_GC_11_5_4: {
 		struct clk_mgr_dcn42 *clk_mgr = kzalloc(sizeof(*clk_mgr), GFP_KERNEL);
 
@@ -445,9 +452,12 @@ void dc_destroy_clk_mgr(struct clk_mgr *clk_mgr_base)
 		}
 		dcn35_clk_mgr_destroy(clk_mgr);
 		break;
+#ifndef __illumos__
+	/* illumos: never constructed (dc_clk_mgr_create) */
 	case AMDGPU_FAMILY_GC_12_0_0:
 		dcn401_clk_mgr_destroy(clk_mgr);
 		break;
+#endif
 	case AMDGPU_FAMILY_GC_11_5_4:
 		dcn42_clk_mgr_destroy(clk_mgr);
 		break;

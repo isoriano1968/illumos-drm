@@ -35,6 +35,10 @@ drivers/gpu/drm/ttm/ttm_backup.c	shmem swap-out of BOs: illumos/ttm_backup_illum
 ../display/dc/irq/dcn401/irq_service_dcn401.c	DCN 4.01: the same header; only DCN 4.01's resource pool (DC_FP, not built) calls it
 ../display/dc/gpio/dcn401/hw_factory_dcn401.c	DCN 4.01: the same header; hw_factory.c refuses DCN 4.01 on illumos
 ../display/dc/gpio/dcn401/hw_translate_dcn401.c	DCN 4.01: the same header; hw_translate.c refuses DCN 4.01 on illumos
+../display/dc/clk_mgr/dcn401/dcn401_clk_mgr.c	DCN 4.01 (DC_FP): the same header; clk_mgr.c refuses DCN 4.01 on illumos
+../display/dc/resource/dcn401/dcn401_resource.c	DCN 4.01 (DC_FP): the same header; dc_resource.c refuses DCN 4.01 on illumos
+../display/dc/resource/dcn42/dcn42_resource.c	DCN 4.2 (DC_FP): calls DCN 4.01's resource pool; dc_resource.c refuses DCN 4.2 on illumos
+../display/dc/resource/dcn42b/dcn42b_resource.c	DCN 4.2b (DC_FP): the same; dc_resource.c refuses DCN 4.2b on illumos
 
 "
 CARRIED="

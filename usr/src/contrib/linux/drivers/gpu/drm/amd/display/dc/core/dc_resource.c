@@ -374,6 +374,13 @@ struct resource_pool *dc_create_resource_pool(struct dc  *dc,
 	case DCN_VERSION_3_6:
 		res_pool = dcn36_create_resource_pool(init_data, dc);
 		break;
+#ifndef __illumos__
+	/*
+	 * illumos: DCN 4.01's resource pool is not built (it includes
+	 * dcn_4_1_0_sh_mask.h, which states no licence), nor are DCN 4.2's
+	 * and 4.2b's, which call into it; no pool, so DC does not come up
+	 * on those GPUs.
+	 */
 	case DCN_VERSION_4_01:
 		res_pool = dcn401_create_resource_pool(init_data, dc);
 		break;
@@ -383,6 +390,7 @@ struct resource_pool *dc_create_resource_pool(struct dc  *dc,
 	case DCN_VERSION_4_2B:
 		res_pool = dcn42b_create_resource_pool(init_data, dc);
 		break;
+#endif
 #endif /* CONFIG_DRM_AMD_DC_FP */
 	default:
 		break;
