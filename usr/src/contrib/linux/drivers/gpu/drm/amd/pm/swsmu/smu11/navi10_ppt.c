@@ -468,6 +468,85 @@ static int navi10_store_powerplay_table(struct smu_context *smu)
 	return 0;
 }
 
+#ifdef __illumos__
+/*
+ * illumos: the Navi 14 of the MacBookPro16,1 (1002:7340, subsystems
+ * 106b:020f = Radeon Pro 5500M and 106b:0210 = 5300M). Apple's VBIOS trains
+ * the memory controller for the p-state clocks of its umc_info v3.3 table
+ * (95, 496, 598, 736 MHz), while the board's PPTable asks for 95, 496, 736
+ * and 750 MHz. When UCLK enters level 2 it then runs on a p-state set
+ * trained for another clock: the SMU stops answering and the machine
+ * resets with a CPU CATERR. The PPTable's UCLK levels are therefore taken
+ * from umc_info, the clocks the VBIOS trained.
+ *
+ * Source of these facts: t2linux linux-t2-patches 7004, "drm/amd/pm: use
+ * the VBIOS trained UCLK levels on the MacBookPro16,1" (Andre Eikmeyer);
+ * written here independently.
+ */
+static bool navi10_is_apple_navi14(struct amdgpu_device *adev)
+{
+	struct pci_dev *pdev = adev->pdev;
+
+	if (pdev->vendor != PCI_VENDOR_ID_ATI || pdev->device != 0x7340 ||
+	    pdev->subsystem_vendor != PCI_VENDOR_ID_APPLE)
+		return false;
+
+	return pdev->subsystem_device == 0x020f ||
+	    pdev->subsystem_device == 0x0210;
+}
+
+static void navi10_apple_trained_uclk(struct smu_context *smu)
+{
+	struct amdgpu_device *adev = smu->adev;
+	PPTable_t *pptable = smu->smu_table.driver_pptable;
+	struct atom_umc_info_v3_3 *umc;
+	uint16_t mhz[NUM_UCLK_DPM_LEVELS];
+	uint16_t size;
+	uint8_t frev, crev;
+	int index, lvl;
+
+	if (!navi10_is_apple_navi14(adev) ||
+	    pptable->DpmDescriptor[PPCLK_UCLK].NumDiscreteLevels !=
+	    NUM_UCLK_DPM_LEVELS)
+		return;
+
+	index = get_index_into_master_table(
+	    atom_master_list_of_data_tables_v2_1, umc_info);
+	if (amdgpu_atombios_get_data_table(adev, index, &size, &frev, &crev,
+	    (uint8_t **)&umc) != 0 || frev != 3 || crev != 3 ||
+	    size < sizeof (*umc))
+		return;
+
+	/*
+	 * umc_info lists the p-states from the fastest down; the PPTable's
+	 * levels go up. Use the table only if it is complete and ascending.
+	 */
+	for (lvl = 0; lvl < NUM_UCLK_DPM_LEVELS; lvl++) {
+		uint32_t khz10 = le32_to_cpu(
+		    umc->pstate_uclk_10khz[NUM_UCLK_DPM_LEVELS - 1 - lvl]);
+
+		mhz[lvl] = (uint16_t)(khz10 / 100);
+		if (mhz[lvl] == 0 || (lvl > 0 && mhz[lvl] <= mhz[lvl - 1])) {
+			dev_warn(adev->dev, "umc_info UCLK p-states unusable, "
+			    "keeping the PPTable's UCLK levels\n");
+			return;
+		}
+	}
+
+	for (lvl = 0; lvl < NUM_UCLK_DPM_LEVELS; lvl++) {
+		if (pptable->FreqTableUclk[lvl] != mhz[lvl]) {
+			dev_info(adev->dev, "UCLK level %d: %u -> %u MHz "
+			    "(VBIOS-trained)\n", lvl,
+			    pptable->FreqTableUclk[lvl], mhz[lvl]);
+			pptable->FreqTableUclk[lvl] = mhz[lvl];
+		}
+	}
+	if (pptable->DcModeMaxFreq[PPCLK_UCLK] > mhz[NUM_UCLK_DPM_LEVELS - 1])
+		pptable->DcModeMaxFreq[PPCLK_UCLK] =
+		    mhz[NUM_UCLK_DPM_LEVELS - 1];
+}
+#endif
+
 static int navi10_setup_pptable(struct smu_context *smu)
 {
 	int ret = 0;
@@ -483,6 +562,10 @@ static int navi10_setup_pptable(struct smu_context *smu)
 	ret = navi10_append_powerplay_table(smu);
 	if (ret)
 		return ret;
+
+#ifdef __illumos__
+	navi10_apple_trained_uclk(smu);
+#endif
 
 	ret = navi10_check_powerplay_table(smu);
 	if (ret)
