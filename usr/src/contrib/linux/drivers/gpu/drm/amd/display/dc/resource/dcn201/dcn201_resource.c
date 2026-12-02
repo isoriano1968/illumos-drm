@@ -1229,7 +1229,9 @@ static bool dcn201_resource_construct(
 
 	dcn201_ip.max_num_otg = pool->base.res_cap->num_timing_generator;
 	dcn201_ip.max_num_dpp = pool->base.pipe_count;
+	DC_FP_START();
 	dml_init_instance(&dc->dml, &dcn201_soc, &dcn201_ip, DML_PROJECT_DCN201);
+	DC_FP_END();
 	{
 		struct irq_service_init_data init_data;
 		init_data.ctx = dc->ctx;

@@ -2531,7 +2531,9 @@ static bool dcn32_resource_construct(
 	}
 
 	/* DML */
+	DC_FP_START();
 	dml_init_instance(&dc->dml, &dcn3_2_soc, &dcn3_2_ip, DML_PROJECT_DCN32);
+	DC_FP_END();
 
 	/* IRQ Service */
 	init_data.ctx = dc->ctx;

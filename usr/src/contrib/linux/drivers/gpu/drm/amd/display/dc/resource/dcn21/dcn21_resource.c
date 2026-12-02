@@ -1603,7 +1603,9 @@ static bool dcn21_resource_construct(
 	dcn2_1_ip.max_num_dpp = num_pipes;
 	dcn2_1_ip.max_num_otg = num_pipes;
 
+	DC_FP_START();
 	dml_init_instance(&dc->dml, &dcn2_1_soc, &dcn2_1_ip, DML_PROJECT_DCN21);
+	DC_FP_END();
 
 	init_data.ctx = dc->ctx;
 	pool->base.irqs = dal_irq_service_dcn21_create(&init_data);

@@ -1604,7 +1604,9 @@ static bool dcn301_resource_construct(
 	dcn3_01_ip.max_num_otg = num_pipes;
 
 
+	DC_FP_START();
 	dml_init_instance(&dc->dml, &dcn3_01_soc, &dcn3_01_ip, DML_PROJECT_DCN30);
+	DC_FP_END();
 
 	/* IRQ */
 	init_data.ctx = dc->ctx;

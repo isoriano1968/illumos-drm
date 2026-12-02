@@ -1500,7 +1500,9 @@ static bool dcn302_resource_construct(
 	init_soc_bounding_box(dc, pool);
 
 	/* DML */
+	DC_FP_START();
 	dml_init_instance(&dc->dml, &dcn3_02_soc, &dcn3_02_ip, DML_PROJECT_DCN30);
+	DC_FP_END();
 
 	/* IRQ */
 	init_data.ctx = dc->ctx;

@@ -2616,7 +2616,9 @@ static bool dcn20_resource_construct(
 		goto create_fail;
 	}
 
+	DC_FP_START();
 	dml_init_instance(&dc->dml, loaded_bb, loaded_ip, dml_project_version);
+	DC_FP_END();
 
 	if (!dc->debug.disable_pplib_wm_range) {
 		struct pp_smu_wm_range_sets ranges = {0};

@@ -2615,7 +2615,9 @@ static bool dcn30_resource_construct(
 	dcn3_0_ip.max_num_dpp = num_pipes;
 	dcn3_0_ip.max_num_otg = num_pipes;
 
+	DC_FP_START();
 	dml_init_instance(&dc->dml, &dcn3_0_soc, &dcn3_0_ip, DML_PROJECT_DCN30);
+	DC_FP_END();
 
 	/* IRQ */
 	init_data.ctx = dc->ctx;
