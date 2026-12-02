@@ -5,8 +5,10 @@
 # amdgpu, AMD's GPU driver of Linux v7.2 built for the illumos-drm DRM
 # core (usr/src/uts/intel/io/amdgpu). Built with Display Core.
 # It binds Polaris 11 (pciex1002,67ef: MacBook Pro 15-inch 2017), tested
-# there with DC on DCE 11.2. Southern Islands tests (FirePro D500, Tahiti)
-# still bind one device by its subsystem-specific compatible name
+# there with DC on DCE 11.2, and Navi 14 (pciex1002,7340: Radeon Pro
+# 5500M/5300M, MacBook Pro 16-inch 2019), tested on the MacBookPro16,1
+# with DC on DCN 2.0 (2026-12-02: eDP 3072x1920, radeonsi). Southern
+# Islands tests (FirePro D500, Tahiti) still bind one device by its subsystem-specific compatible name
 # (update_drv -a -i '"pci1002,679e.106b.126"' amdgpu).
 # Built and published by the gate (dmake install; dmake package): the
 # licence file LICENSE.amdgpu is written by
@@ -15,9 +17,9 @@
 # its own licence (usr/src/data/firmware/README.md); it is not in Git, and
 # usr/src/tools/build/stage.sh refuses to stage without it.
 #
-set name=pkg.fmri value=pkg://illumos-drm/driver/graphics/amdgpu@0.0.2.14,5.11-2026.0.0.0
+set name=pkg.fmri value=pkg://illumos-drm/driver/graphics/amdgpu@0.0.2.15,5.11-2026.0.0.0
 set name=pkg.summary value="AMD GPU driver from Linux amdgpu (bring-up)"
-set name=pkg.description value="amdgpu, the amdgpu driver of Linux v7.2 built for the illumos-drm DRM core and its Linux compatibility layer, with Display Core (DCE 11.2), for Polaris 11 (MacBook Pro 15-inch 2017, Radeon Pro 555/560, PCI 1002,67ef; tested) and bring-up tests on Southern Islands GPUs (Tahiti). Includes the Tahiti firmware; the Polaris firmware is system/firmware/amdgpu-polaris. Binds pciex1002,67ef only."
+set name=pkg.description value="amdgpu, the amdgpu driver of Linux v7.2 built for the illumos-drm DRM core and its Linux compatibility layer, with Display Core (DCE 11.2, DCN 2.0), for Polaris 11 (MacBook Pro 15-inch 2017, Radeon Pro 555/560, PCI 1002,67ef; tested), Navi 14 (MacBook Pro 16-inch 2019, Radeon Pro 5500M/5300M, PCI 1002,7340; tested) and bring-up tests on Southern Islands GPUs (Tahiti). Includes the Tahiti firmware; the Polaris and Navi 14 firmware are system/firmware/amdgpu-polaris and system/firmware/amdgpu-navi14. Binds pciex1002,67ef and pciex1002,7340."
 set name=info.classification value=org.opensolaris.category.2008:Drivers/Display
 set name=info.source-url value=https://code.aopc.cloud/illumos/illumos-drm
 set name=variant.arch value=i386
@@ -38,17 +40,17 @@ file usr/src/uts/intel/io/amdgpu/amdgpu.system path=etc/system.d/driver:graphics
 # devlink.tab's name= is the device node's name (devfsadm.c, di_node_name()),
 # which is "display" for a VGA-class GPU, not the driver's: name=amdgpu would
 # never match. type=ddi_display:drm keeps it to DRM minor nodes.
-driver name=amdgpu alias=pciex1002,67ef perms="* 0666 root sys" \
+driver name=amdgpu alias=pciex1002,67ef alias=pciex1002,7340 perms="* 0666 root sys" \
     perms="gfx* 0600 root sys" \
     devlink=type=ddi_display:drm;name=display\tdri/\M0
-depend fmri=pkg:/driver/graphics/drm-core@0.0.2.14 type=require
-depend fmri=pkg:/driver/graphics/linuxkpi@0.0.2.14 type=require
-depend fmri=pkg:/driver/graphics/drm-helpers@0.0.2.14 type=require
-depend fmri=pkg:/driver/graphics/drm-kms@0.0.2.14 type=require
-depend fmri=pkg:/driver/graphics/drmadm@0.0.2.14 type=require
-depend fmri=pkg:/driver/graphics/drm-core@0.0.2.14 type=incorporate
-depend fmri=pkg:/driver/graphics/linuxkpi@0.0.2.14 type=incorporate
-depend fmri=pkg:/driver/graphics/drm-kms@0.0.2.14 type=incorporate
+depend fmri=pkg:/driver/graphics/drm-core@0.0.2.15 type=require
+depend fmri=pkg:/driver/graphics/linuxkpi@0.0.2.15 type=require
+depend fmri=pkg:/driver/graphics/drm-helpers@0.0.2.15 type=require
+depend fmri=pkg:/driver/graphics/drm-kms@0.0.2.15 type=require
+depend fmri=pkg:/driver/graphics/drmadm@0.0.2.15 type=require
+depend fmri=pkg:/driver/graphics/drm-core@0.0.2.15 type=incorporate
+depend fmri=pkg:/driver/graphics/linuxkpi@0.0.2.15 type=incorporate
+depend fmri=pkg:/driver/graphics/drm-kms@0.0.2.15 type=incorporate
 license LICENSE.amdgpu license=MIT-amdgpu
 
 # Unmodified AMD firmware (Tahiti); a separate licence from the driver.
